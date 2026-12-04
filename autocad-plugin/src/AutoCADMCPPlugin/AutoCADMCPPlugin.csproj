@@ -35,7 +35,7 @@
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
 
     <!-- Plugin metadata -->
-    <Version>2.0.3</Version>
+    <Version>2.0.4</Version>
     <Authors>AutoCAD MCP</Authors>
     <Description>MCP plugin for AI-to-AutoCAD communication via TCP socket</Description>
   </PropertyGroup>
@@ -101,11 +101,10 @@
     </Reference>
   </ItemGroup>
 
-  <!-- CI fallback: AutoCAD 2027 is not installed, so compile against the NuGet
-       package but never copy it to the output. AutoCAD still loads its own copy
-       at runtime, which is what keeps the signatures consistent. -->
+  <!-- CI fallback: use the Newtonsoft.Json release bundled with AutoCAD 2027.
+       AutoCAD supplies the runtime assembly, so never copy the NuGet DLL. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-windows' And !Exists('$(AutoCADPath2027)\Newtonsoft.Json.dll')">
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.*" ExcludeAssets="runtime" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" ExcludeAssets="runtime" />
   </ItemGroup>
 
   <!-- System.Drawing.Common needed for .NET 8/10 (built-in for net48) -->

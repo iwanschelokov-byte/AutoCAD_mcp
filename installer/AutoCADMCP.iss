@@ -25,7 +25,7 @@
 ; Features. Guarded, the command line wins and a local `iscc` with no arguments
 ; still builds.
 #ifndef AppVersion
-  #define AppVersion   "2.0.3"
+  #define AppVersion   "2.0.4"
 #endif
 #define AppPublisher   "AutoCAD MCP"
 #define BundleName     "AutoCADMCPPlugin.bundle"
@@ -33,6 +33,20 @@
 ; Staged by build\build-all.ps1
 #define BundleDir      "..\autocad-plugin\dist\AutoCADMCPPlugin.bundle"
 #define ServerDir      "..\autocad-plugin\dist\server"
+
+; Require every supported target in the staged bundle.
+#if !FileExists(AddBackslash(SourcePath) + BundleDir + "\Contents\net48\AutoCADMCPPlugin.dll")
+  #error "Missing plugin for AutoCAD 2021-2024. Stage all targets before building the installer."
+#endif
+#if !FileExists(AddBackslash(SourcePath) + BundleDir + "\Contents\net8.0-windows\AutoCADMCPPlugin.dll")
+  #error "Missing plugin for AutoCAD 2025-2026. Stage all targets before building the installer."
+#endif
+#if !FileExists(AddBackslash(SourcePath) + BundleDir + "\Contents\net10.0-windows\AutoCADMCPPlugin.dll")
+  #error "Missing plugin for AutoCAD 2027. Stage all targets before building the installer."
+#endif
+#if FileExists(AddBackslash(SourcePath) + BundleDir + "\Contents\net10.0-windows\Newtonsoft.Json.dll")
+  #error "AutoCAD 2027 supplies Newtonsoft.Json. Remove it from the staged net10.0-windows bundle."
+#endif
 
 [Setup]
 AppId={{7E3A1C90-4C2B-4E1D-9E5A-2B6F8D41A7C3}

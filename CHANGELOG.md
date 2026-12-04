@@ -2,6 +2,18 @@
 
 All notable changes to the AutoCAD MCP plugin.
 
+## [2.0.4]
+
+### Fixed
+
+- AutoCAD 2027 could return `MissingMethodException` over both TCP and HTTP.
+  The plugin now calls the Newtonsoft.Json overload available in AutoCAD
+  2027 for JSON-RPC responses, settings and the activity log. CI uses
+  Newtonsoft.Json 13.0.3 as the compile-time fallback for this target.
+- The installer build now requires all three plugin binaries. AutoCAD selects
+  the correct binary for releases 2021–2024, 2025–2026 and 2027. The 2027
+  target uses AutoCAD's own Newtonsoft.Json.
+
 ## [2.0.3] — 2026-09-30
 
 ### Fixed

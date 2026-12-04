@@ -54,7 +54,7 @@ namespace AutoCADMCPPlugin.Core
                 lock (_writeLock)
                 {
                     Directory.CreateDirectory(Settings.DataDir);
-                    File.AppendAllText(LogPath, record.ToString(Formatting.None) + Environment.NewLine);
+                    File.AppendAllText(LogPath, record.ToString(Formatting.None, Array.Empty<JsonConverter>()) + Environment.NewLine);
                 }
             }
             catch

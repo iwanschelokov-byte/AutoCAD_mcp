@@ -38,6 +38,35 @@ $dll = Join-Path $RepoRoot "autocad-plugin\src\AutoCADMCPPlugin\bin\$Configurati
 
 if (-not (Test-Path $dll)) { throw "Built assembly not found: $dll" }
 
+# AutoCAD 2027 has JToken.ToString(Formatting, JsonConverter[]).
+if ($TargetFramework -eq 'net10.0-windows') {
+    Add-Type -AssemblyName System.Reflection.Metadata
+    $stream = [System.IO.File]::OpenRead($dll)
+    try {
+        $pe = [System.Reflection.PortableExecutable.PEReader]::new($stream)
+        try {
+            $metadata = [System.Reflection.Metadata.PEReaderExtensions]::GetMetadataReader($pe)
+            foreach ($handle in $metadata.MemberReferences) {
+                $member = $metadata.GetMemberReference($handle)
+                if ($member.Parent.Kind -ne 'TypeReference' -or
+                    $metadata.GetString($member.Name) -ne 'ToString') { continue }
+                $type = $metadata.GetTypeReference([System.Reflection.Metadata.TypeReferenceHandle]$member.Parent)
+                if ($metadata.GetString($type.Name) -ne 'JToken' -or
+                    $metadata.GetString($type.Namespace) -ne 'Newtonsoft.Json.Linq') { continue }
+                $signature = $metadata.GetBlobReader($member.Signature)
+                [void]$signature.ReadSignatureHeader()
+                if ($signature.ReadCompressedInteger() -eq 1) {
+                    throw 'The AutoCAD 2027 plugin references the unsupported JToken.ToString(Formatting) overload.'
+                }
+            }
+        } finally {
+            $pe.Dispose()
+        }
+    } finally {
+        $stream.Dispose()
+    }
+}
+
 # Reference assemblies differ per leg; pick the matching NuGet major.
 $nuget = Join-Path $env:USERPROFILE '.nuget\packages'
 switch -Wildcard ($TargetFramework) {
