@@ -225,7 +225,7 @@ namespace AutoCADMCPPlugin.Core
                 ["result"] = result ?? JValue.CreateNull(),
                 ["id"] = id != null ? JToken.FromObject(id) : JValue.CreateNull()
             };
-            return response.ToString(Formatting.None);
+            return response.ToString(Formatting.None, Array.Empty<JsonConverter>());
         }
 
         private static string CreateErrorResponse(object id, int code, string message, ErrorCode errorCode)
@@ -247,7 +247,7 @@ namespace AutoCADMCPPlugin.Core
                 ["error"] = error,
                 ["id"] = id != null ? JToken.FromObject(id) : JValue.CreateNull()
             };
-            return response.ToString(Formatting.None);
+            return response.ToString(Formatting.None, Array.Empty<JsonConverter>());
         }
     }
 }
